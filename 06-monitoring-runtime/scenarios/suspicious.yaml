@@ -1,0 +1,80 @@
+# Tasks 6.1 / 6.5 / 6.6 – workloads with suspicious behaviour. Just apply.
+apiVersion: v1
+kind: Namespace
+metadata: {name: runtime}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: shell-spawner, namespace: runtime}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: shell-spawner}}
+  template:
+    metadata: {labels: {app: shell-spawner}}
+    spec:
+      containers:
+        - name: app
+          image: busybox:1.36
+          command: ["sh", "-c", "while true; do sh -c 'cat /etc/shadow >/dev/null 2>&1; true'; sleep 20; done"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: miner, namespace: runtime}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: miner}}
+  template:
+    metadata: {labels: {app: miner}}
+    spec:
+      containers:
+        - name: worker
+          image: busybox:1.36
+          command: ["sh", "-c", "cp /bin/busybox /tmp/xmrig && exec /tmp/xmrig sh -c 'while true; do nc -w 1 pool.minexmr.example 4444 </dev/null 2>/dev/null; sleep 15; done'"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web, namespace: runtime}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: web}}
+  template:
+    metadata: {labels: {app: web}}
+    spec:
+      containers:
+        - name: web
+          image: nginxinc/nginx-unprivileged:1.27-alpine
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: api, namespace: runtime}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: api}}
+  template:
+    metadata: {labels: {app: api}}
+    spec:
+      containers:
+        - name: api
+          image: nginxinc/nginx-unprivileged:1.27-alpine
+          securityContext:
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: debug-tools, namespace: runtime}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: debug-tools}}
+  template:
+    metadata: {labels: {app: debug-tools}}
+    spec:
+      containers:
+        - name: tools
+          image: busybox:1.36
+          command: ["sleep", "infinity"]
+          securityContext:
+            privileged: true

@@ -1,0 +1,19 @@
+# Task 5.2 / 5.8 – static analysis target.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: legacy-api
+  namespace: supply
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: legacy-api}}
+  template:
+    metadata: {labels: {app: legacy-api}}
+    spec:
+      containers:
+        - name: api
+          image: nginx:latest
+          securityContext:
+            privileged: true
+            capabilities:
+              add: ["SYS_ADMIN"]

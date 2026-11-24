@@ -1,0 +1,24 @@
+# Task 3.4 – something is listening on the nodes. Just apply.
+apiVersion: v1
+kind: Namespace
+metadata: {name: monitoring-legacy}
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: {name: node-exporter-old, namespace: monitoring-legacy}
+spec:
+  selector: {matchLabels: {app: node-exporter-old}}
+  template:
+    metadata: {labels: {app: node-exporter-old}}
+    spec:
+      hostNetwork: true
+      hostPID: true
+      containers:
+        - name: exporter
+          image: busybox:1.36
+          command: ["sh", "-c", "mkdir -p /www && echo ok > /www/metrics && httpd -f -p 4444 -h /www"]
+          securityContext: {privileged: true}
+          volumeMounts: [{name: root, mountPath: /host}]
+      volumes:
+        - name: root
+          hostPath: {path: /}

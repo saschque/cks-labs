@@ -1,0 +1,3 @@
+# files created on the nodes inside mounted setup folders during the exercises
+setup/audit/*
+!setup/audit/policy.yaml

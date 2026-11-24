@@ -1,0 +1,75 @@
+# Tasks 2.1 – 2.5 – an over-privileged cluster. Just apply.
+apiVersion: v1
+kind: Namespace
+metadata: {name: shop}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: shop-app, namespace: shop}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: shop-app, namespace: shop}
+rules:
+  - apiGroups: ["*"]
+    resources: ["*"]
+    verbs: ["*"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: shop-app, namespace: shop}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: shop-app}
+subjects: [{kind: ServiceAccount, name: shop-app, namespace: shop}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: shop-app, namespace: shop}
+spec:
+  selector: {matchLabels: {app: shop-app}}
+  template:
+    metadata: {labels: {app: shop-app}}
+    spec:
+      serviceAccountName: shop-app
+      containers: [{name: app, image: "nginx:1.27"}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: reports, namespace: shop}
+spec:
+  selector: {matchLabels: {app: reports}}
+  template:
+    metadata: {labels: {app: reports}}
+    spec:
+      containers: [{name: app, image: "busybox:1.36", command: ["sleep", "infinity"]}]
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: tools}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: helm-runner, namespace: tools}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: helm-runner-admin}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: cluster-admin}
+subjects: [{kind: ServiceAccount, name: helm-runner, namespace: tools}]
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: legacy-ci, namespace: tools}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: legacy-ci-token
+  namespace: tools
+  annotations: {kubernetes.io/service-account.name: legacy-ci}
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: public-read}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: view}
+subjects: [{apiGroup: rbac.authorization.k8s.io, kind: User, name: system:anonymous}]

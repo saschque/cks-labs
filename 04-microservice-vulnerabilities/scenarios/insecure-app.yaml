@@ -1,0 +1,33 @@
+# Task 4.6 – an insecure workload. Just apply.
+apiVersion: v1
+kind: Namespace
+metadata: {name: payments}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: payment-gateway, namespace: payments}
+stringData: {api-key: "pk_live_123456", webhook-secret: "whsec_abc"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: gateway, namespace: payments}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: gateway}}
+  template:
+    metadata: {labels: {app: gateway}}
+    spec:
+      hostPID: true
+      containers:
+        - name: gateway
+          image: nginx:1.27
+          securityContext:
+            privileged: true
+            runAsUser: 0
+          env:
+            - name: API_KEY
+              valueFrom: {secretKeyRef: {name: payment-gateway, key: api-key}}
+          volumeMounts: [{name: host, mountPath: /host}]
+      volumes:
+        - name: host
+          hostPath: {path: /}

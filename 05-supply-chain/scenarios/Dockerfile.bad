@@ -1,0 +1,11 @@
+# Task 5.1 – find every problem in this Dockerfile.
+FROM ubuntu:latest
+RUN apt-get update && apt-get install -y curl wget vim netcat-traditional build-essential golang
+ADD https://example.com/app.tar.gz /app/
+COPY . /app
+WORKDIR /app
+ENV DB_PASSWORD=SuperSecret123
+RUN go build -o server .
+EXPOSE 8080 22
+USER root
+CMD ["./server"]
