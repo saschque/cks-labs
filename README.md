@@ -41,6 +41,28 @@ cat 01-cluster-setup/README.md
 Requirements: Docker, kind, kubectl, helm, jq, openssl, curl, python3 with PyYAML.
 Security tools (locally or via `docker run`): trivy, kubesec, kube-linter, cosign, kube-bench (runs as a Job).
 
+## Low on RAM? (8 GB laptops)
+
+```bash
+LITE=1 ./setup/install.sh falco         # smaller resource requests for Falco and Istio
+./setup/resources.sh                    # what uses CPU/memory right now?
+./setup/uninstall.sh istio              # remove add-ons you don't need at the moment
+```
+
+- **Only install add-ons when a domain needs them:** Traefik for 1.4, Falco for domain 6,
+  Istio only for 4.7 / mock exam 3. Never run Falco and Istio together unless a task needs both.
+- **Trivy:** keep the vulnerability DB cache between runs (`-v ~/.cache/trivy:/root/.cache/` with
+  Docker) – re-downloading it costs time and memory. Delete scanned images afterwards
+  (`docker image prune -a`), they fill up the disk quickly.
+- **Local registry** (5.6 / mock exam 4): `./setup/uninstall.sh registry` when you're done.
+- **Start over between domains:** `kind delete cluster --name cks && ./setup/create-cluster.sh`
+  takes about a minute and frees everything.
+- **Close the rest:** browser tabs and IDEs compete for the same RAM.
+- **Windows/WSL2:** cap the VM in `%UserProfile%\\.wslconfig` (`[wsl2]` → `memory=5GB`, `swap=4GB`),
+  otherwise Windows and Docker fight over the RAM.
+- The three-node cluster itself needs roughly 1.5–2 GB; many tasks rely on the worker nodes, so
+  there is no single-node mode here.
+
 ### kind vs. real machines
 
 kind nodes are Docker containers, so `docker exec -it cks-control-plane bash` is your "SSH".
