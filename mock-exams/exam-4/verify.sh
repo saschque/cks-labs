@@ -64,7 +64,7 @@ F=/tmp/m4-Dockerfile
 t13() { part 1 "base image python:3.12-slim" grep -qE '^FROM python:3\.12-slim' $F
   part 1 "COPY requirements.txt instead of ADD <url>" bash -c "! grep -qE '^ADD +https?://' $F && grep -qE '^COPY +requirements.txt +/app/requirements.txt' $F"
   part 1 "no chmod 777" bash -c "! grep -q 'chmod 777' $F"
-  part 1 "only port 8000 exposed" bash -c "[[ \$(grep -E '^EXPOSE' $F | tr -s ' ' | cut -d' ' -f2- | tr ' ' '\n' | sort -u | tr -d '\n') == 8000 ]]"
+  part 1 "only port 8000 exposed" bash -c "[[ \$(grep -E '^EXPOSE' $F | tr -s ' ' | cut -d' ' -f2- | tr ' ' '\n' | sed 's,/tcp$,,' | sort -u | tr -d '\n') == 8000 ]]"
   part 1 "USER 10001" bash -c "[[ \$(grep -E '^USER ' $F | tail -1 | tr -s ' ') == 'USER 10001' ]]"
   part 1 "CMD in exec form" grep -qE '^CMD +\[' $F; }
 
