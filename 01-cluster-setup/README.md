@@ -13,6 +13,8 @@ Add-on for 1.4: `./setup/install.sh traefik`
 
 ## Task 1.1 – Default deny ⏱ 5 min
 
+📖 Docs: [Network policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/) · [Labels and selectors](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/)
+
 In namespace `team-a` (create it, with two pods `web` (`nginx:1.27`, label `app=web`) and `client`
 (busybox, `sleep infinity`, label `app=client`)):
 1. `default-deny`: deny **all** ingress and egress traffic.
@@ -24,6 +26,8 @@ In namespace `team-a` (create it, with two pods `web` (`nginx:1.27`, label `app=
 
 ## Task 1.2 – Protect the node metadata endpoint ⏱ 5 min
 
+📖 Docs: [Network policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/) · [Labels and selectors](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/)
+
 Cloud VMs expose instance metadata (credentials!) on `169.254.169.254`. In namespace `team-a`,
 create a pod `crawler` (busybox, `sleep infinity`, label `app=crawler`) and a policy `deny-metadata`
 that allows pods with `app=crawler` egress to **everything except** `169.254.169.254/32`.
@@ -32,6 +36,8 @@ How does it interact with `default-deny` from 1.1?
 ---
 
 ## Task 1.3 – CIS benchmark with kube-bench ⏱ 12 min
+
+📖 Docs: [kube-bench](https://github.com/aquasecurity/kube-bench) · [Jobs](https://kubernetes.io/docs/concepts/workloads/controllers/job/)
 
 1. Run kube-bench as a Job on the control-plane node
    (`https://raw.githubusercontent.com/aquasecurity/kube-bench/main/job-master.yaml`) and on a worker
@@ -47,6 +53,8 @@ How does it interact with `default-deny` from 1.1?
 
 ## Task 1.4 – Ingress with TLS ⏱ 6 min
 
+📖 Docs: [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) · [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/)
+
 1. Deploy `nginx:1.27` as `secure-web` with a service in namespace `web`.
 2. Create a certificate and key for `secure.cks.lab` (`openssl`, CN + SAN) and the TLS Secret `secure-web-tls`.
 3. Create an Ingress `secure-web` (class `traefik`) that serves the host **only via TLS**.
@@ -58,6 +66,8 @@ How does it interact with `default-deny` from 1.1?
 ---
 
 ## Task 1.5 – Verify platform binaries ⏱ 5 min
+
+📖 Docs: [Releases](https://kubernetes.io/releases/)
 
 ```bash
 ./01-cluster-setup/scenarios/binaries.sh
@@ -71,6 +81,8 @@ How does it interact with `default-deny` from 1.1?
 ---
 
 ## Task 1.6 – Restrict access to sensitive endpoints ⏱ 6 min
+
+📖 Docs: [Network policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/) · [Labels and selectors](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/)
 
 ```bash
 kubectl apply -f 01-cluster-setup/scenarios/exposed.yaml

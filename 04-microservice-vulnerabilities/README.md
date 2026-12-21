@@ -12,6 +12,8 @@ Add-on for 4.7: `./setup/install.sh istio`
 
 ## Task 4.1 – Pod Security Standards ⏱ 6 min
 
+📖 Docs: [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) · [Enforce via namespace labels](https://kubernetes.io/docs/tasks/configure-pod-container/enforce-standards-namespace-labels/) · [Labels and selectors](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/)
+
 1. Create the namespace `prod` that **enforces** `baseline`, and **warns** and **audits** `restricted`
    (all at version `latest`).
 2. Create the namespace `sandbox` that enforces `restricted`.
@@ -22,6 +24,8 @@ Add-on for 4.7: `./setup/install.sh istio`
 ---
 
 ## Task 4.2 – Encryption at rest ⏱ 12 min
+
+📖 Docs: [Encrypting data at rest](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/) · [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/)
 
 Secrets are stored unencrypted in etcd.
 1. Prove it: create the Secret `default/plain` (`password=visible`) and read it **directly from etcd**
@@ -37,6 +41,8 @@ Secrets are stored unencrypted in etcd.
 
 ## Task 4.3 – Handle secrets carefully ⏱ 5 min
 
+📖 Docs: [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/) · [Distribute credentials](https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/) · [Service accounts](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/)
+
 1. Create a Secret `app-db` (`password=S3cure!`) in `prod`.
 2. Create a pod `db-client` (busybox, sleep, compliant with `baseline`) that gets the password as a
    **file** at `/run/secrets/db/password` with mode `0400` – **not** as an environment variable.
@@ -46,6 +52,8 @@ Secrets are stored unencrypted in etcd.
 ---
 
 ## Task 4.4 – Sandboxed containers (RuntimeClass) ⏱ 6 min
+
+📖 Docs: [RuntimeClass](https://kubernetes.io/docs/concepts/containers/runtime-class/)
 
 1. Create a `RuntimeClass` `gvisor` with handler `runsc`.
 2. Create a pod `sandboxed` (`nginx:1.27`) in `sandbox` that uses it. In kind it will fail – read the
@@ -57,6 +65,8 @@ Secrets are stored unencrypted in etcd.
 
 ## Task 4.5 – Multi-tenancy ⏱ 6 min
 
+📖 Docs: [Network policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/) · [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/)
+
 Set up namespace `tenant-red` as an isolated tenant:
 - default deny for ingress, allow traffic only from within `tenant-red`,
 - ResourceQuota (`requests.cpu: 2`, `requests.memory: 2Gi`, max. 20 pods) and a LimitRange with defaults,
@@ -67,6 +77,8 @@ Set up namespace `tenant-red` as an isolated tenant:
 
 ## Task 4.6 – Harden an insecure workload ⏱ 8 min
 
+📖 Docs: [Security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/) · [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) · [Labels and selectors](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/)
+
 ```bash
 kubectl apply -f 04-microservice-vulnerabilities/scenarios/insecure-app.yaml
 ```
@@ -74,10 +86,13 @@ The Deployment `payments/gateway` violates almost every best practice. List all 
 `/tmp/gateway-issues.txt` (one per line) and fix the Deployment so that it is admitted under the
 `restricted` Pod Security Standard (label the namespace accordingly). The API key must still be
 available to the app (as a file).
+Non-root variant of the image: `nginxinc/nginx-unprivileged:1.27-alpine` (listens on port 8080).
 
 ---
 
 ## Task 4.7 – Pod-to-pod encryption with Istio ⏱ 10 min
+
+📖 Docs: [Istio PeerAuthentication](https://istio.io/latest/docs/reference/config/security/peer_authentication/)
 
 1. Create namespace `mesh` with sidecar injection, deploy `httpbin` (`kennethreitz/httpbin`, service
    port 80) and a client `sleep` (`curlimages/curl`, `sleep infinity`) in it.

@@ -21,6 +21,8 @@ kubectl apply -f 06-monitoring-runtime/scenarios/suspicious.yaml
 
 ## Task 6.1 – Falco: detect a shell ⏱ 6 min
 
+📖 Docs: [Falco rules](https://falco.org/docs/concepts/rules/) · [Falco outputs](https://falco.org/docs/concepts/outputs/)
+
 1. Start an interactive shell in the `web` pod (`kubectl exec -it`) and run `id` in it.
 2. Find the corresponding Falco alert. Which rule fired?
 3. Write `<namespace>/<pod>` of the **other** pod in namespace `runtime` that Falco reports for
@@ -29,6 +31,8 @@ kubectl apply -f 06-monitoring-runtime/scenarios/suspicious.yaml
 ---
 
 ## Task 6.2 – Custom Falco rule ⏱ 10 min
+
+📖 Docs: [Falco rules](https://falco.org/docs/concepts/rules/) · [Falco outputs](https://falco.org/docs/concepts/outputs/) · [Using Helm](https://helm.sh/docs/intro/using_helm/)
 
 Write a Falco rule `Package manager in container` (priority `WARNING`) that fires when `apk`, `apt`,
 `apt-get`, `yum`, `dnf` or `pip` is **executed** inside a container. The output must contain the
@@ -42,6 +46,8 @@ Load it via `helm upgrade` (`customRules`) and trigger it with `kubectl -n runti
 
 ## Task 6.3 – Detect a miner ⏱ 6 min
 
+📖 Docs: [crictl](https://kubernetes.io/docs/tasks/debug/debug-cluster/crictl/) · [Security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/)
+
 Something in the cluster connects to a mining pool.
 1. Find the pod (namespace and name) using Falco and/or by inspecting processes
    (`crictl ps`, `ps` on the node via `docker exec`, `/proc`).
@@ -51,6 +57,8 @@ Something in the cluster connects to a mining pool.
 ---
 
 ## Task 6.4 – Audit policy ⏱ 10 min
+
+📖 Docs: [Auditing](https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/)
 
 The cluster already writes audit logs (`/var/log/kubernetes/audit/audit.log` on `cks-control-plane`,
 policy at `/etc/kubernetes/audit/policy.yaml` – mounted from `setup/audit/policy.yaml`).
@@ -67,6 +75,8 @@ Restart the API server (`./setup/restart-apiserver.sh`) and confirm it is health
 
 ## Task 6.5 – Investigate the audit log ⏱ 8 min
 
+📖 Docs: [Auditing](https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/)
+
 ```bash
 ./06-monitoring-runtime/scenarios/audit-actions.sh
 ```
@@ -80,6 +90,8 @@ Using **only** the audit log on `cks-control-plane`, answer:
 
 ## Task 6.6 – Immutability at runtime ⏱ 6 min
 
+📖 Docs: [crictl](https://kubernetes.io/docs/tasks/debug/debug-cluster/crictl/) · [Security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/) · [Volumes](https://kubernetes.io/docs/concepts/storage/volumes/)
+
 1. Find all pods in namespace `runtime` that are **not** immutable: they run privileged or don't have
    `readOnlyRootFilesystem: true`. Write their names to `/tmp/mutable-pods.txt`.
 2. Delete the privileged pod's Deployment.
@@ -89,6 +101,8 @@ Using **only** the audit log on `cks-control-plane`, answer:
 ---
 
 ## Task 6.7 – Behavioral analysis without tools ⏱ 5 min
+
+📖 Docs: [crictl](https://kubernetes.io/docs/tasks/debug/debug-cluster/crictl/) · [Security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/)
 
 Without Falco: which syscalls does the `shell-spawner` container make? Use `strace` on the node
 (`docker exec cks-worker…`), or find its processes in `/proc` and show their parent chain.

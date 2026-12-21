@@ -17,6 +17,8 @@ kubectl apply -f 05-supply-chain/scenarios/images.yaml
 
 ## Task 5.1 – Minimize the base image ⏱ 8 min
 
+📖 Docs: [Dockerfile reference](https://docs.docker.com/reference/dockerfile/) · [Multi-stage builds](https://docs.docker.com/build/building/multi-stage/)
+
 1. List every security problem in `scenarios/Dockerfile.bad` in `/tmp/dockerfile-issues.txt`
    (one per line – at least 6).
 2. Write an improved `/tmp/Dockerfile.good` for the same Go app: multi-stage build, pinned base image
@@ -26,6 +28,8 @@ kubectl apply -f 05-supply-chain/scenarios/images.yaml
 
 ## Task 5.2 – Static analysis with kubesec ⏱ 6 min
 
+📖 Docs: [kubesec](https://kubesec.io/)
+
 1. Scan `scenarios/workload.yaml` with kubesec and write the score to `/tmp/kubesec-before.txt`.
 2. Fix the manifest (`/tmp/workload-fixed.yaml`) until kubesec reports **no critical** findings and a
    score ≥ 5, and deploy it to namespace `supply`.
@@ -33,6 +37,8 @@ kubectl apply -f 05-supply-chain/scenarios/images.yaml
 ---
 
 ## Task 5.3 – Scan images in use ⏱ 8 min
+
+📖 Docs: [Trivy](https://trivy.dev/)
 
 1. List all images used by pods in namespace `supply`.
 2. Scan them with Trivy for `CRITICAL` vulnerabilities only.
@@ -43,6 +49,8 @@ kubectl apply -f 05-supply-chain/scenarios/images.yaml
 
 ## Task 5.4 – SBOM ⏱ 6 min
 
+📖 Docs: [Trivy](https://trivy.dev/)
+
 1. Create an SBOM for `nginx:1.27-alpine` in **SPDX JSON** format at `/tmp/nginx.spdx.json`
    (Trivy or Syft) and one in **CycloneDX** format at `/tmp/nginx.cdx.json`.
 2. Find the version of the `openssl`/`libssl3` package in the SBOM and write it to `/tmp/openssl-version.txt`.
@@ -51,6 +59,8 @@ kubectl apply -f 05-supply-chain/scenarios/images.yaml
 ---
 
 ## Task 5.5 – Permitted registries ⏱ 8 min
+
+📖 Docs: [ValidatingAdmissionPolicy](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/) · [Admission controllers](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/) · [Labels and selectors](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/)
 
 Only images from `registry.k8s.io/` and `localhost:5001/` may run in namespace `restricted-reg`.
 1. Implement it with a **ValidatingAdmissionPolicy** `allowed-registries` (CEL) and a binding that
@@ -62,6 +72,8 @@ Only images from `registry.k8s.io/` and `localhost:5001/` may run in namespace `
 ---
 
 ## Task 5.6 – Sign and verify images ⏱ 10 min
+
+📖 Docs: [Cosign signing](https://docs.sigstore.dev/cosign/signing/signing_with_containers/)
 
 ```bash
 ./05-supply-chain/scenarios/local-registry.sh
@@ -75,6 +87,8 @@ Only images from `registry.k8s.io/` and `localhost:5001/` may run in namespace `
 ---
 
 ## Task 5.7 – ImagePolicyWebhook 🖥 VM lab (or careful kind lab) ⏱ 10 min
+
+📖 Docs: [Admission controllers](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/)
 
 The classic CKS way to enforce image policies is the `ImagePolicyWebhook` admission plugin.
 1. Write an `AdmissionConfiguration` (`/etc/kubernetes/admission/admission-config.yaml`) that enables
@@ -90,6 +104,8 @@ The classic CKS way to enforce image policies is the `ImagePolicyWebhook` admiss
 ---
 
 ## Task 5.8 – KubeLinter ⏱ 4 min
+
+📖 Docs: [KubeLinter](https://docs.kubelinter.io/)
 
 Run `kube-linter lint` on `scenarios/workload.yaml` and on your fixed version from 5.2. Which checks
 fail for the original, and which remain for the fixed one?

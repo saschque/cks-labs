@@ -14,6 +14,8 @@ The kind cluster mounts `setup/seccomp/` as `/var/lib/kubelet/seccomp/profiles/`
 
 ## Task 3.1 – seccomp RuntimeDefault ⏱ 4 min
 
+📖 Docs: [seccomp](https://kubernetes.io/docs/tutorials/security/seccomp/)
+
 1. Create a pod `rt-default` (busybox, `sleep 3600`) that uses the container runtime's default
    seccomp profile.
 2. Check inside the container (`grep Seccomp /proc/1/status`) that seccomp is active (mode `2`).
@@ -22,6 +24,8 @@ The kind cluster mounts `setup/seccomp/` as `/var/lib/kubelet/seccomp/profiles/`
 ---
 
 ## Task 3.2 – Custom seccomp profile ⏱ 6 min
+
+📖 Docs: [seccomp](https://kubernetes.io/docs/tutorials/security/seccomp/)
 
 The profile `setup/seccomp/deny-chmod.json` blocks the `chmod` family of syscalls.
 The kind nodes mount `setup/seccomp/` at `/var/lib/kubelet/seccomp/profiles/`.
@@ -33,6 +37,8 @@ The kind nodes mount `setup/seccomp/` at `/var/lib/kubelet/seccomp/profiles/`.
 ---
 
 ## Task 3.3 – AppArmor ⏱ 8 min
+
+📖 Docs: [AppArmor](https://kubernetes.io/docs/tutorials/security/apparmor/) · [Security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/)
 
 > Needs a Linux host with AppArmor enabled (e.g. Ubuntu). kind nodes share the host kernel, so a
 > profile loaded on the host is available to all nodes. On macOS/Windows, read along or use a VM.
@@ -48,6 +54,8 @@ The kind nodes mount `setup/seccomp/` at `/var/lib/kubelet/seccomp/profiles/`.
 
 ## Task 3.4 – Minimize the host attack surface ⏱ 6 min
 
+📖 Docs: [Securing a cluster](https://kubernetes.io/docs/tasks/administer-cluster/securing-a-cluster/)
+
 ```bash
 kubectl apply -f 03-system-hardening/scenarios/host-footprint.yaml
 ```
@@ -62,6 +70,8 @@ kubectl apply -f 03-system-hardening/scenarios/host-footprint.yaml
 
 ## Task 3.5 – File permissions on nodes ⏱ 4 min
 
+📖 Docs: [Securing a cluster](https://kubernetes.io/docs/tasks/administer-cluster/securing-a-cluster/)
+
 ```bash
 ./03-system-hardening/scenarios/break-perms.sh
 ```
@@ -73,6 +83,8 @@ mode `600`).
 
 ## Task 3.6 – Least privilege for workloads ⏱ 5 min
 
+📖 Docs: [Security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/) · [Volumes](https://kubernetes.io/docs/concepts/storage/volumes/) · [Service accounts](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/)
+
 Create a Deployment `least-priv` in `hardening` (`nginxinc/nginx-unprivileged:1.27-alpine`) that:
 runs as a non-root UID, has a read-only root filesystem (with writable `emptyDir`s for `/tmp`
 and `/var/cache/nginx`), drops all capabilities, disallows privilege escalation, does not mount a
@@ -81,6 +93,8 @@ ServiceAccount token and uses `RuntimeDefault` seccomp.
 ---
 
 ## Task 3.7 – Minimize external network access ⏱ 5 min
+
+📖 Docs: [Network policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
 
 Pods with `app=fetcher` in `hardening` may only connect to DNS and to the external network
 `203.0.113.0/24` on TCP 443 – nothing else, including other pods. Name: `fetcher-egress`.
