@@ -41,7 +41,7 @@ cat 01-cluster-setup/README.md
 Requirements: Docker, kind, kubectl, helm, jq, openssl, curl, python3 with PyYAML.
 Security tools (locally or via `docker run`): trivy, kubesec, kube-linter, cosign, kube-bench (runs as a Job).
 
-## Low on RAM? (8 GB laptops)
+## Low on RAM?
 
 ```bash
 LITE=1 ./setup/install.sh falco         # smaller resource requests for Falco and Istio

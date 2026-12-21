@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs optional add-ons. Usage: ./setup/install.sh traefik falco istio | all
 set -euo pipefail
-# Lite mode (smaller footprint for 8 GB laptops): LITE=1 ./setup/install.sh falco istio
+# Lite mode (smaller footprint for laptops with little RAM): LITE=1 ./setup/install.sh falco istio
 LITE="${LITE:-0}"
 lite() { [[ "$LITE" == "1" ]] && printf '%s\n' "$@"; return 0; }   # prints extra helm args in lite mode
 helm_repo() { helm repo add "$1" "$2" >/dev/null 2>&1 || true; helm repo update "$1" >/dev/null; }
