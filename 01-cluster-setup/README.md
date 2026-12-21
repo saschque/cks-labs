@@ -50,6 +50,8 @@ How does it interact with `default-deny` from 1.1?
 1. Deploy `nginx:1.27` as `secure-web` with a service in namespace `web`.
 2. Create a certificate and key for `secure.cks.lab` (`openssl`, CN + SAN) and the TLS Secret `secure-web-tls`.
 3. Create an Ingress `secure-web` (class `traefik`) that serves the host **only via TLS**.
+   Traefik: the annotation `traefik.ingress.kubernetes.io/router.entrypoints: websecure` binds a
+   router to the TLS entrypoint only.
 4. Test: `curl -vk --resolve secure.cks.lab:30443:127.0.0.1 https://secure.cks.lab:30443/` and check
    that the presented certificate is yours.
 

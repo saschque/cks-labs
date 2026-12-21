@@ -24,6 +24,7 @@ The kind cluster mounts `setup/seccomp/` as `/var/lib/kubelet/seccomp/profiles/`
 ## Task 3.2 – Custom seccomp profile ⏱ 6 min
 
 The profile `setup/seccomp/deny-chmod.json` blocks the `chmod` family of syscalls.
+The kind nodes mount `setup/seccomp/` at `/var/lib/kubelet/seccomp/profiles/`.
 1. Create a pod `no-chmod` (busybox, `sleep 3600`) that uses this profile (type `Localhost`).
 2. Show that `chmod 777 /tmp` fails inside the pod while `touch /tmp/x` works.
 3. Create a pod `audit-seccomp` with `setup/seccomp/audit.json` (logs every syscall). Where would you
