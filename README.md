@@ -96,7 +96,7 @@ Helpers:
 ## Mock exams
 
 Each exam: `setup.sh` (prepares the scenario) → 120 min timer → `verify.sh` (point-based scoring,
-pass mark 66 %) → `SOLUTIONS.md`. Use a fresh cluster for each exam
+pass mark 67 %) → `SOLUTIONS.md`. Use a fresh cluster for each exam
 (`kind delete cluster --name cks && ./setup/create-cluster.sh`) – several tasks change the API
 server or kubelet configuration.
 
@@ -122,7 +122,7 @@ server or kubelet configuration.
 - [ ] Domain 4 – Microservice vulnerabilities
 - [ ] Domain 5 – Supply chain security
 - [ ] Domain 6 – Monitoring, logging and runtime security
-- [ ] Mock exam 1 ≥ 66 %
-- [ ] Mock exam 2 ≥ 66 %
-- [ ] Mock exam 3 ≥ 66 %
-- [ ] Mock exam 4 ≥ 66 % in < 120 min
+- [ ] Mock exam 1 ≥ 67 %
+- [ ] Mock exam 2 ≥ 67 %
+- [ ] Mock exam 3 ≥ 67 %
+- [ ] Mock exam 4 ≥ 67 % in < 120 min

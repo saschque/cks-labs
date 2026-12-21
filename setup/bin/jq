@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# jq wrapper for the verify scripts: jq 1.6 exits 0 for `jq -e` on EMPTY input (e.g. when the
+# `kubectl get ... -o json` in front of it failed), which made checks pass for missing objects.
+# This wrapper makes `jq -e` fail when stdin is empty. Everything else goes to the real jq.
+self="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+real="$(PATH="$(printf '%s' "$PATH" | tr ':' '\n' | grep -vxF "$self" | paste -sd:)" command -v jq)"
+[[ -z "$real" ]] && { echo "jq not found" >&2; exit 127; }
+want_e=0; nullin=0; pos=0; fromfile=0
+args=("$@"); i=0
+while (( i < ${#args[@]} )); do
+  a="${args[$i]}"
+  case "$a" in
+    --arg|--argjson|--slurpfile|--rawfile) i=$((i+2)) ;;          # option + name + value
+    --indent|-L) i=$((i+1)) ;;                                      # option + value
+    --from-file) fromfile=1 ;;
+    --exit-status) want_e=1 ;;
+    --null-input) nullin=1 ;;
+    --args|--jsonargs) break ;;                                     # rest are values, not files
+    --*) ;;
+    -*) [[ "$a" == *e* ]] && want_e=1; [[ "$a" == *n* ]] && nullin=1; [[ "$a" == *f* ]] && fromfile=1 ;;
+    *) pos=$((pos+1)) ;;
+  esac
+  i=$((i+1))
+done
+# input comes from stdin only if there is no file argument (first positional = filter)
+if (( fromfile )); then files=$(( pos >= 1 )); else files=$(( pos >= 2 )); fi
+if (( want_e && !nullin && !files )); then
+  [[ -t 0 ]] && exec "$real" "$@"          # interactive use: behave like jq
+  input="$(cat)"
+  [[ -z "${input//[[:space:]]/}" ]] && exit 1
+  printf "%s" "$input" | "$real" "$@"; exit $?
+fi
+exec "$real" "$@"

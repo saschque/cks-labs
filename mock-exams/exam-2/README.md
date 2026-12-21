@@ -1,7 +1,7 @@
 # CKS Mock Exam 2 – 120 minutes
 
 **Rules:** Set a 120-minute timer. Only use the Kubernetes docs and the docs of the tools used here.
-No reference solutions. Pass mark: **66 out of 100 points**.
+No reference solutions. Pass mark: **67 out of 100 points**.
 
 Preparation (before starting the timer, ideally on a fresh cluster):
 ```bash

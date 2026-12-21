@@ -16,7 +16,7 @@ section "3.3 AppArmor (needs an AppArmor host)"
 if kubectl -n $NS get pod aa-pod >/dev/null 2>&1; then
   eq "aa-pod uses k8s-deny-write" "k8s-deny-write" k -n $NS get pod aa-pod -o jsonpath='{.spec.containers[0].securityContext.appArmorProfile.localhostProfile}'
   check "writes are denied" bash -c "! kubectl -n $NS exec aa-pod -- touch /tmp/x"
-else
+elif active; then
   echo "  ⏭  aa-pod not found – skipped"
 fi
 
